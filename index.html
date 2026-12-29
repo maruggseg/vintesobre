@@ -161,6 +161,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .qrview .btn.ghost{background:#e3eafb;color:#1f56d6}
 .qrview .btn{background:#1f56d6;color:#fff}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;z-index:50;max-width:90%;text-align:center}
+.login{background:var(--soft);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.login div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}
+.login b{font-size:15px}.login span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.login.in{background:var(--surface)}
 .datos{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
 .seg{display:flex;gap:4px;background:var(--surface);padding:4px;border-radius:12px;align-self:flex-start}
 .seg button{border:0;background:transparent;font:inherit;font-weight:600;padding:7px 16px;border-radius:9px;color:var(--muted);cursor:pointer}
@@ -228,6 +232,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
     <div class="status" id="status">Cargando…</div>
   </div>
 
+  <div class="login" id="login" hidden></div>
+
   <div class="seg" role="group" aria-label="Periodo del resumen"><button id="sp-mes" aria-pressed="true">Mes</button><button id="sp-sem" aria-pressed="false">Semana</button><button id="sp-total" aria-pressed="false">Total</button></div>
 
   <section class="summary" id="sumTotal" aria-label="Resumen">
@@ -271,6 +277,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 <div id="qrHost"></div>
 <div id="toastHost"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>window.FB_CONFIG={apiKey:"AIzaSyDWAPyo28rV8LqAK-vrZ5xsUcRr2VU_Leo",authDomain:"mispares.firebaseapp.com",projectId:"mispares",storageBucket:"mispares.firebasestorage.app",messagingSenderId:"582757875219",appId:"1:582757875219:web:da16d40e666a0b94c409e6"};</script>
 <script>
 let CUENTAS=[];
 const ESTADOS=[
@@ -784,21 +794,57 @@ $("fab").onclick=()=>tab==="gastos"?openGasto():tab==="cuentas"?openCuenta():ope
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("qrHost").innerHTML)closeQR();else closeSheet()}});
 
 render();
-(async()=>{
-  const c=window.claude;
-  db=c&&c.use?await c.use("db"):null;
-  if(!db){
-    try{const raw=localStorage.getItem(LKEY);LOCAL=raw?JSON.parse(raw):null;if(!LOCAL||!LOCAL.pares)LOCAL={pares:{},gastos:{},cuentas:{}};if(!LOCAL.cuentas)LOCAL.cuentas={};if(!LOCAL.gastos)LOCAL.gastos={};localStorage.setItem(LKEY,JSON.stringify(LOCAL));
-      canWrite=true;$("status").textContent="Guardado en este móvil";refreshLocal();}
-    catch(e){LOCAL=null;canWrite=false;$("status").textContent="Este navegador no deja guardar datos";render()}
-    return}
-  try{const u=await c.use("user");if(u&&u.can){const w=await u.can("data.write");if(w===false)canWrite=false}}catch(e){}
+let UNSUBS=[];
+function startLocal(msg){
+  UNSUBS.forEach(u=>{try{u()}catch(e){}});UNSUBS=[];db=null;
+  try{const raw=localStorage.getItem(LKEY);LOCAL=raw?JSON.parse(raw):null;if(!LOCAL||!LOCAL.pares)LOCAL={pares:{},gastos:{},cuentas:{}};if(!LOCAL.cuentas)LOCAL.cuentas={};if(!LOCAL.gastos)LOCAL.gastos={};localStorage.setItem(LKEY,JSON.stringify(LOCAL));
+    canWrite=true;$("status").textContent=msg||"Guardado en este móvil";refreshLocal();}
+  catch(e){LOCAL=null;canWrite=false;$("status").textContent="Este navegador no deja guardar datos";render()}
+}
+function startCloud(store,okMsg){
+  UNSUBS.forEach(u=>{try{u()}catch(e){}});UNSUBS=[];LOCAL=null;db=store;
   let ready=0;const timer=setTimeout(()=>{if(ready<3)$("status").textContent="Sin conexión con los datos todavía"},10000);
-  const done=snap=>{if(!snap.metadata.fromCache){ready++;if(ready>=3){clearTimeout(timer);$("status").textContent="Guardado en la nube"}}};
+  const done=snap=>{if(!snap.metadata.fromCache){ready++;if(ready>=3){clearTimeout(timer);$("status").textContent=okMsg}}};
   const fail=()=>{clearTimeout(timer);$("status").textContent="No se pueden cargar los datos"};
-  db.collection("pares").onSnapshot(s=>{pares=s.docs.map(d=>({id:d.id,...d.data()}));done(s);render()},fail);
-  db.collection("cuentas").onSnapshot(s=>{CUENTAS=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.orden||0)-(b.orden||0));done(s);render()},fail);
-  db.collection("gastos").onSnapshot(s=>{gastos=s.docs.map(d=>({id:d.id,...d.data()}));done(s);render()},fail);
+  UNSUBS.push(db.collection("pares").onSnapshot(s=>{pares=s.docs.map(d=>({id:d.id,...d.data()}));done(s);render()},fail));
+  UNSUBS.push(db.collection("cuentas").onSnapshot(s=>{CUENTAS=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.orden||0)-(b.orden||0));done(s);render()},fail));
+  UNSUBS.push(db.collection("gastos").onSnapshot(s=>{gastos=s.docs.map(d=>({id:d.id,...d.data()}));done(s);render()},fail));
+}
+/* ---------- versión web: cuenta de Google con Firebase ---------- */
+function startFirebase(){
+  const app=firebase.initializeApp(window.FB_CONFIG), auth=firebase.auth(), fs=firebase.firestore();
+  try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  const bar=$("login");
+  const login=async()=>{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
+    try{await auth.signInWithPopup(pr)}catch(e){
+      if(e&&/popup-blocked|operation-not-supported|web-storage-unsupported/.test(e.code||""))try{await auth.signInWithRedirect(pr)}catch(e2){toast("No se ha podido entrar. Ábrela en Chrome o Safari e inténtalo otra vez.")}
+      else if(!(e&&/popup-closed|cancelled-popup/.test(e.code||"")))toast("No se ha podido entrar. Inténtalo otra vez.")}};
+  auth.getRedirectResult().catch(()=>{});
+  auth.onAuthStateChanged(async user=>{
+    if(!user){bar.hidden=false;bar.innerHTML=`<div><b>Guarda tus datos en la nube</b><span>Entra con tu cuenta de Google y verás lo mismo en todos tus móviles, QR incluidos. Nadie más puede ver tus datos.</span></div><button class="btn" id="g-in">Entrar con Google</button>`;
+      $("g-in").onclick=login;startLocal("Guardado solo en este móvil");return}
+    bar.hidden=false;bar.className="login in";
+    bar.innerHTML=`<div><b>${esc(user.displayName||"Tu cuenta")}</b><span>${esc(user.email||"")} · sincronizado en todos tus móviles</span></div><button class="btn flat" id="g-out">Salir</button>`;
+    $("g-out").onclick=()=>auth.signOut().then(()=>{bar.className="login"});
+    const userDoc=fs.collection("users").doc(user.uid);
+    // subir lo que hubiera guardado en este móvil (solo la primera vez)
+    const flag="mispares-subido-"+user.uid;let subido=false;try{subido=!!localStorage.getItem(flag)}catch(e){}
+    if(!subido){try{const raw=localStorage.getItem(LKEY);const L=raw?JSON.parse(raw):null;
+      if(L){const items=[];["pares","gastos","cuentas"].forEach(c=>Object.entries(L[c]||{}).forEach(([id,d])=>items.push([c,id,d])));
+        if(items.length){$("status").textContent="Subiendo tus datos a la nube…";
+          for(let i=0;i<items.length;i+=200){const bt=fs.batch();items.slice(i,i+200).forEach(([c,id,d])=>bt.set(userDoc.collection(c).doc(id),d,{merge:true}));await bt.commit()}
+          toast(`Subidos a tu cuenta: ${items.length} elementos de este móvil`)}}
+      localStorage.setItem(flag,"1")}catch(e){toast("No se han podido subir los datos de este móvil. Vuelve a entrar para reintentarlo.")}}
+    startCloud({collection:c=>userDoc.collection(c)},"Guardado en la nube");
+  });
+}
+(async()=>{
+  if(window.firebase&&window.FB_CONFIG){startFirebase();return}
+  const c=window.claude;
+  const store=c&&c.use?await c.use("db"):null;
+  if(!store){startLocal();return}
+  try{const u=await c.use("user");if(u&&u.can){const w=await u.can("data.write");if(w===false)canWrite=false}}catch(e){}
+  startCloud(store,"Guardado en la nube");
 })();
 </script>
 
