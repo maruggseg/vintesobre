@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mis Pares</title>
-<meta name="claude:search" content="Registro de compras y ventas de zapatillas en Vinted, por lotes, modelos y tallas, con estadísticas por semana y por mes. Se apunta en qué cuenta se vende cada par, el QR de envío, si está enviado o devuelto y cuándo llega el dinero al banco. Estilo app móvil con resumen de beneficio arriba.">
+<meta name="claude:search" content="Registro de compras y ventas de zapatillas en Vinted, por lotes, modelos y tallas, con estadísticas por semana y por mes. Se apunta en qué cuenta se vende cada par, con gráfica de ventas tipo Shopify,, el QR de envío, si está enviado o devuelto y cuándo llega el dinero al banco. Estilo app móvil con resumen de beneficio arriba.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f56d6'/%3E%3Cpath d='M9 42c0-7 4-12 11-12h7l8 7c4 4 9 5 15 5h3c2 0 3 2 3 4v3H9z' fill='%23fff'/%3E%3Cpath d='M9 46h46v4c0 1-1 2-2 2H11c-1 0-2-1-2-2z' fill='%23bcd0ff'/%3E%3Cpath d='M28 33l3 3M32 30l3 3' stroke='%231f56d6' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f56d6">
 <link rel="manifest" href="manifest.webmanifest">
@@ -161,6 +161,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .qrview .btn.ghost{background:#e3eafb;color:#1f56d6}
 .qrview .btn{background:#1f56d6;color:#fff}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;z-index:50;max-width:90%;text-align:center}
+.datos{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
 .seg{display:flex;gap:4px;background:var(--surface);padding:4px;border-radius:12px;align-self:flex-start}
 .seg button{border:0;background:transparent;font:inherit;font-weight:600;padding:7px 16px;border-radius:9px;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -185,7 +186,27 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .rank div span{font-family:var(--f-num);font-size:13px}
 .rank div span:first-child{font-family:var(--f-body)}
 .rank .none{color:var(--muted);font-size:13px}
-.bars{display:flex;flex-direction:column;gap:4px}
+.st-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px}
+.st-t{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.nav{width:44px;height:44px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:24px;line-height:1;cursor:pointer}
+.nav:disabled{opacity:.3;cursor:default}
+.nav:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kpi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:var(--bg);border-radius:12px;padding:12px}
+.kpi3 div{display:flex;flex-direction:column;min-width:0}
+.kpi3 span:first-child{font-size:12px;color:var(--muted)}
+.kpi3 span:last-child{font-family:var(--f-num);font-size:16px;white-space:nowrap}
+.chart{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.ch-h>span{font-size:13px;font-weight:600;border-bottom:1px dashed var(--muted);padding-bottom:1px}
+.ch-h .st-big{margin-top:6px}
+.v.sm{font-size:24px}
+.pct{font-size:13px;font-weight:600}
+.pct.up{color:var(--c-cobrado)}.pct.down{color:var(--c-quitado)}
+.fig{position:relative;height:200px;touch-action:pan-y}
+.fig svg{position:absolute;inset:0;display:block}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
+.lgd span{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:18px;height:0;border-top:3px solid var(--accent);border-radius:2px}
+.sw.dot{border-top:3px dotted var(--accent);opacity:.6}
 .bar{display:grid;grid-template-columns:76px minmax(0,1fr) 84px;gap:8px;align-items:center;border:0;background:none;font:inherit;color:var(--ink);padding:5px 4px;border-radius:8px;cursor:pointer;text-align:left}
 .bar[aria-pressed="true"]{background:var(--soft)}
 .bar .lb{font-size:12px;color:var(--muted)}
@@ -211,7 +232,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 
   <section class="summary" id="sumTotal" aria-label="Resumen">
     <div class="sum-main">
-      <div><div class="lbl">Beneficio cobrado</div><div class="big" id="sBenef">0,00 €</div></div>
+      <div><div class="lbl" id="sBenefL">Beneficio cobrado</div><div class="big" id="sBenef">0,00 €</div></div>
       <div class="sobre" id="sSobre"></div>
     </div>
     <div class="sum-grid">
@@ -238,6 +259,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
   </div>
   <div id="v-cuentas" class="list" hidden></div>
   <div id="v-gastos" class="list" hidden></div>
+  <div class="datos">
+    <div class="st-sub" style="margin:0">Pasar datos a otro móvil o a otra versión</div>
+    <div class="sheet-actions"><button class="btn ghost" id="d-exp">Copiar mis datos</button><button class="btn ghost" id="d-imp">Pegar datos</button></div>
+    <textarea id="d-out" rows="3" hidden readonly aria-label="Tus datos copiados"></textarea>
+  </div>
 </div>
 
 <button class="fab" id="fab">+ Añadir</button>
@@ -281,7 +307,7 @@ function render(){
   const perd=sum(pares.filter(p=>p.estado==="quitado"),p=>p.coste);
   const benef=cob-sum(cobr,p=>p.coste)-gast-perd;
   $("sInv").textContent=eur(inv);$("sVend").textContent=eur(vend);$("sPend").textContent=eur(vend-cob);$("sCob").textContent=eur(cob);
-  $("sBenef").textContent=eur(benef);
+  $("sBenef").textContent=(benef<-.005?"−":"")+eur(Math.abs(benef));$("sBenefL").textContent=benef<-.005?"Pérdida":"Beneficio cobrado";
   const lines=[];if(perd>0)lines.push(`Pérdidas por pares quitados: ${eur(perd)}`);
   $("sSobre").innerHTML=lines.map(esc).join("<br>");
   // pipeline
@@ -396,12 +422,17 @@ function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.
 function pkey(s){const d=pd(s);if(!d)return null;return stPer==="sem"?ymd(monday(d)):s.slice(0,7)}
 function periods(){
   const now=new Date(),out=[];
-  if(stPer==="sem"){let m=monday(now);for(let i=0;i<8;i++){const end=new Date(m);end.setDate(end.getDate()+6);
-      out.push({k:ymd(m),corto:`${m.getDate()} ${MESES[m.getMonth()].slice(0,3)}`,largo:i===0?"Esta semana":i===1?"Semana pasada":`Semana del ${m.getDate()} de ${MESES[m.getMonth()]}`,rango:`${m.getDate()} ${MESES[m.getMonth()].slice(0,3)} – ${end.getDate()} ${MESES[end.getMonth()].slice(0,3)}`});m=new Date(m);m.setDate(m.getDate()-7)}}
-  else{for(let i=0;i<6;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const n=MESES[d.getMonth()];
-      out.push({k:ymd(d).slice(0,7),corto:n.slice(0,3)+(d.getFullYear()!==now.getFullYear()?" "+String(d.getFullYear()).slice(2):""),largo:(i===0?"Este mes · ":"")+n[0].toUpperCase()+n.slice(1)+" "+d.getFullYear(),rango:""})}}
+  if(stPer==="sem"){let m=monday(now);for(let i=0;i<12;i++){const end=new Date(m);end.setDate(end.getDate()+6);
+      out.push({k:ymd(m),largo:i===0?"Esta semana":i===1?"Semana pasada":`Semana del ${m.getDate()} de ${MESES[m.getMonth()]}`,rango:`${m.getDate()} ${MESES[m.getMonth()].slice(0,3)} – ${end.getDate()} ${MESES[end.getMonth()].slice(0,3)}`});m=new Date(m);m.setDate(m.getDate()-7)}}
+  else{for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const n=MESES[d.getMonth()];
+      out.push({k:ymd(d).slice(0,7),largo:(i===0?"Este mes · ":"")+n[0].toUpperCase()+n.slice(1)+" "+d.getFullYear(),rango:""})}}
   return out;
 }
+function pRange(k){if(stPer==="sem")return {s:pd(k),len:7};const [y,m]=k.split("-").map(Number);return {s:new Date(y,m-1,1),len:new Date(y,m,0).getDate()}}
+function daily(k){const r=pRange(k),a=new Array(r.len).fill(0);
+  pares.forEach(p=>{if(!SOLD.includes(p.estado))return;const d=pd(p.fechaVenta);if(!d)return;const i=Math.round((d-r.s)/864e5);if(i>=0&&i<r.len)a[i]+=num(p.precio)});
+  const t=new Date(),ti=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-r.s)/864e5);
+  return {...r,a,last:ti<0?-1:Math.min(r.len-1,ti)}}
 function statsFor(k){
   const inP=s=>pkey(s)===k;
   const sold=pares.filter(p=>SOLD.includes(p.estado)&&inP(p.fechaVenta));
@@ -413,41 +444,92 @@ function statsFor(k){
   const enviados=pares.filter(p=>["enviado","cobrado"].includes(p.estado)&&inP(p.fechaEnvio)).length;
   const inc=pares.filter(p=>INC.includes(p.estado)&&inP(p.fechaIncidencia)).length;
   const group=f=>{const m=new Map();sold.forEach(p=>{const n=f(p)||"Sin asignar";const o=m.get(n)||{n:0,v:0};o.n++;o.v+=num(p.precio);m.set(n,o)});return [...m.entries()].sort((a,b)=>b[1].n-a[1].n||b[1].v-a[1].v)};
-  return {n:sold.length,ventas,benef:ventas-costeV-gast-perd,cobrado,gast,compras,enviados,inc,perd,media:sold.length?ventas/sold.length:0,cuentas:group(p=>p.cuenta),modelos:group(p=>p.modelo)};
+  const coste=costeV+gast+perd;
+  return {n:sold.length,ventas,costeV,coste,benef:ventas-coste,cobrado,gast,compras,enviados,inc,perd,media:sold.length?ventas/sold.length:0,cuentas:group(p=>p.cuenta),modelos:group(p=>p.modelo)};
+}
+const kEur=v=>v>=1000?(Math.round(v/100)/10).toLocaleString("es-ES")+"K €":Math.round(v).toLocaleString("es-ES")+" €";
+const dLabel=(d,y)=>`${d.getDate()} ${MESES[d.getMonth()].slice(0,3)}${y?" "+d.getFullYear():""}`;
+function smooth(P){if(P.length<2)return P.length?`M${P[0][0]},${P[0][1]}`:"";
+  const n=P.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=0;m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
+  let s=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for(let i=0;i<n-1;i++){const dx=(P[i+1][0]-P[i][0])/3;s+=`C${(P[i][0]+dx).toFixed(1)},${(P[i][1]+m[i]*dx).toFixed(1)} ${(P[i+1][0]-dx).toFixed(1)},${(P[i+1][1]-m[i+1]*dx).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`}
+  return s}
+let chartData=null, chartRO=null, hoverI=null;
+function drawChart(){
+  const box=$("st-fig");if(!box||!chartData)return;const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  const {cur,prev}=chartData, n=Math.max(cur.len,prev.len), shown=cur.last<0?cur.len-1:cur.last;
+  const pl=46,pr=10,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+  const mx=Math.max(1,...cur.a.slice(0,shown+1),...prev.a);
+  const nice=x=>{const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
+  const step=nice(mx/2), top=Math.ceil(mx/step)*step;
+  const X=i=>pl+(n<=1?iw/2:i*iw/(n-1)), Y=v=>pt+ih-v/top*ih;
+  let g="";for(let v=0;v<=top+1e-9;v+=step){g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)"/><text x="${pl-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" style="fill:var(--muted);font-size:11px">${kEur(v)}</text>`}
+  const ticks=W<360?[0,Math.round((n-1)/2),n-1]:[0,Math.round((n-1)/3),Math.round(2*(n-1)/3),n-1];
+  ticks.forEach((i,j)=>{const d=new Date(cur.s);d.setDate(d.getDate()+i);g+=`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="${j===0?"start":j===ticks.length-1?"end":"middle"}" style="fill:var(--muted);font-size:11px">${dLabel(d)}</text>`});
+  const pp=prev.a.map((v,i)=>[X(i),Y(v)]), cp=cur.a.slice(0,shown+1).map((v,i)=>[X(i),Y(v)]);
+  const cl=smooth(cp), base=Y(0).toFixed(1);
+  let h=`<defs><linearGradient id="stg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>${g}`;
+  h+=`<path d="${smooth(pp)}" style="fill:none;stroke:var(--accent);stroke-opacity:.45;stroke-width:2;stroke-dasharray:1 5;stroke-linecap:round"/>`;
+  if(cp.length>1)h+=`<path d="${cl}L${cp[cp.length-1][0].toFixed(1)},${base}L${cp[0][0].toFixed(1)},${base}Z" style="fill:url(#stg);stroke:none"/>`;
+  h+=`<path d="${cl}" style="fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round"/>`;
+  if(cp.length){const e=cp[cp.length-1];h+=`<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4" style="fill:var(--accent);stroke:var(--surface);stroke-width:2"/>`}
+  if(hoverI!==null&&hoverI<n){const x=X(hoverI).toFixed(1);h+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${pt+ih}" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3"/>`;
+    if(hoverI<=shown)h+=`<circle cx="${x}" cy="${Y(cur.a[hoverI]).toFixed(1)}" r="4" style="fill:var(--accent)"/>`}
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Ventas por día comparadas con el periodo anterior">${h}</svg>`;
+  const ro=$("st-read");
+  if(ro){if(hoverI===null)ro.textContent="Toca o pasa el dedo por la gráfica para ver cada día";else{const d=new Date(cur.s);d.setDate(d.getDate()+hoverI);const d2=new Date(prev.s);d2.setDate(d2.getDate()+hoverI);
+    ro.textContent=`${dLabel(d)}: ${hoverI<=shown?eur(cur.a[hoverI]):"—"} · ${dLabel(d2)}: ${hoverI<prev.len?eur(prev.a[hoverI]):"—"}`}}
+  box.onpointermove=box.onpointerdown=e=>{const r=box.getBoundingClientRect();const i=Math.round((e.clientX-r.left-pl)/(n<=1?1:iw/(n-1)));const c=Math.max(0,Math.min(n-1,i));if(c!==hoverI){hoverI=c;drawChart()}};
+  box.onpointerleave=()=>{if(hoverI!==null){hoverI=null;drawChart()}};
 }
 function renderStats(){
   ["total","sem","mes"].forEach(k=>$("sp-"+k).setAttribute("aria-pressed",stPer===k));
   $("sumTotal").hidden=stPer!=="total";$("v-stats").hidden=stPer==="total";
+  if(chartRO){chartRO.disconnect();chartRO=null}
   if(stPer==="total")return;
   const ps=periods();if(!ps.some(p=>p.k===stSel))stSel=ps[0].k;
-  const all=ps.map(p=>({...p,s:statsFor(p.k)})), i=all.findIndex(p=>p.k===stSel), cur=all[i], prev=all[i+1];
-  const max=Math.max(1,...all.map(p=>p.s.ventas));
-  let dl="";if(prev){const d=cur.s.benef-prev.s.benef;dl=`<span class="delta ${Math.abs(d)<.005?"eq":d>0?"up":"down"}">${Math.abs(d)<.005?"Igual que":(d>0?"+":"−")+eur(Math.abs(d))+" vs"} ${stPer==="sem"?"la semana anterior":"el mes anterior"}</span>`}
-  const rank=(arr,empty)=>arr.length?arr.slice(0,4).map(([n,o])=>`<div><span>${esc(n)}</span><span>${o.n} par${o.n>1?"es":""}</span><span>${eur(o.v)}</span></div>`).join(""):`<div class="none">${empty}</div>`;
+  const i=ps.findIndex(p=>p.k===stSel), cur=ps[i], prevP=ps[i+1]||{k:prevKey(cur.k)};
+  const s=statsFor(cur.k), ps2=statsFor(prevP.k);
+  const per=stPer==="sem"?"la semana anterior":"el mes anterior";
+  const neg=s.benef<-.005;
+  const d=s.benef-ps2.benef;
+  const dl=`<span class="delta ${Math.abs(d)<.005?"eq":d>0?"up":"down"}">${Math.abs(d)<.005?"Igual que":(d>0?"+":"−")+eur(Math.abs(d))+" vs"} ${per}</span>`;
+  const dc=daily(cur.k), dp=daily(prevP.k); chartData={cur:dc,prev:dp};
+  const upto=dc.last<0?dc.len-1:dc.last, curTot=dc.a.slice(0,upto+1).reduce((a,b)=>a+b,0), prevTo=dp.a.slice(0,upto+1).reduce((a,b)=>a+b,0);
+  const pct=prevTo>0?Math.round((curTot-prevTo)/prevTo*100):null;
+  const end=new Date(dc.s);end.setDate(end.getDate()+upto);const pend=new Date(dp.s);pend.setDate(pend.getDate()+dp.len-1);
+  const rank=(arr)=>arr.length?arr.slice(0,5).map(([nm,o])=>`<div><span>${esc(nm)}</span><span>${o.n} par${o.n>1?"es":""}</span><span>${eur(o.v)}</span></div>`).join(""):`<div class="none">Sin ventas en este periodo</div>`;
   $("v-stats").innerHTML=`<div class="st-card">
-    <div class="st-head"><b>${esc(cur.largo)}</b><span>${esc(cur.rango)}</span></div>
-    <div><div class="sub" style="margin:0 0 4px">Beneficio</div><div class="st-big"><span class="v">${eur(cur.s.benef)}</span>${dl}</div></div>
-    <div class="st-grid">
-     <div><span>Pares vendidos</span><span>${cur.s.n}</span></div>
-     <div><span>Ventas</span><span>${eur(cur.s.ventas)}</span></div>
-     <div><span>Precio medio</span><span>${cur.s.n?eur(cur.s.media):"—"}</span></div>
-     <div><span>Cobrado</span><span>${eur(cur.s.cobrado)}</span></div>
-     <div><span>Enviados</span><span>${cur.s.enviados}</span></div>
-     <div><span>Compras</span><span>${eur(cur.s.compras)}</span></div>
-     <div><span>Gastos</span><span>${eur(cur.s.gast)}</span></div>
-     <div><span>Incidencias</span><span>${cur.s.inc}</span></div>
-     <div><span>Pérdidas</span><span>${eur(cur.s.perd)}</span></div>
+    <div class="st-head"><button class="nav" id="st-old" aria-label="Periodo anterior" ${i>=ps.length-1?"disabled":""}>‹</button><div class="st-t"><b>${esc(cur.largo)}</b>${cur.rango?`<span>${esc(cur.rango)}</span>`:""}</div><button class="nav" id="st-new" aria-label="Periodo siguiente" ${i===0?"disabled":""}>›</button></div>
+    <div><div class="sub" style="margin:0 0 4px">${neg?"Pérdida":"Beneficio"}</div><div class="st-big"><span class="v" style="${neg?"color:var(--danger)":""}">${neg?"−":""}${eur(Math.abs(s.benef))}</span>${dl}</div></div>
+    <div class="kpi3"><div><span>Facturación</span><span>${eur(s.ventas)}</span></div><div><span>Coste</span><span>${eur(s.coste)}</span></div><div><span>Margen</span><span>${s.coste>0?Math.round(s.benef/s.coste*100)+" %":"—"}</span></div></div>
+    <div class="sub" style="margin:-4px 0 0">Coste = pares vendidos ${eur(s.costeV)} + gastos ${eur(s.gast)} + pérdidas ${eur(s.perd)}</div>
+    <div class="chart">
+      <div class="ch-h"><span>Ventas totales</span><div class="st-big"><span class="v sm">${eur(curTot)}</span>${pct===null?"":`<span class="pct ${pct>=0?"up":"down"}">${pct>=0?"↗":"↘"} ${Math.abs(pct)} %</span>`}</div></div>
+      <div class="fig" id="st-fig"></div>
+      <div class="lgd"><span><i class="sw"></i>${dLabel(dc.s)} – ${dLabel(end,true)}</span><span><i class="sw dot"></i>${dLabel(dp.s)} – ${dLabel(pend,true)}</span></div>
+      <div class="sub" id="st-read" style="margin:0"></div>
     </div>
-    <button class="linkbtn" id="st-det" style="grid-column:auto">${stDet?"Ocultar detalle":"Ver por cuenta, por modelo y gráfico"}</button>
-    ${stDet?`<div class="st-sub">Ventas por cuenta</div><div class="rank">${rank(cur.s.cuentas,"Sin ventas en este periodo")}</div>
-    <div class="st-sub">Modelos más vendidos</div><div class="rank">${rank(cur.s.modelos,"Sin ventas en este periodo")}</div>
-    <div class="sub" style="margin:0">Beneficio = ventas del periodo − lo que costaron esos pares − gastos − pérdidas.</div>
-    <div class="st-sub">Ventas ${stPer==="sem"?"de las últimas 8 semanas":"de los últimos 6 meses"} · toca una para verla</div>
-    <div class="bars">${all.map(p=>`<button class="bar" data-k="${p.k}" aria-pressed="${p.k===stSel}"><span class="lb">${esc(p.corto)}</span><span class="tr"><span class="fl" style="display:block;width:${(p.s.ventas/max*100).toFixed(1)}%"></span></span><span class="vl">${eur(p.s.ventas)}</span></button>`).join("")}</div>`:""}
+    <div class="st-grid">
+     <div><span>Pares vendidos</span><span>${s.n}</span></div>
+     <div><span>Precio medio</span><span>${s.n?eur(s.media):"—"}</span></div>
+     <div><span>Cobrado</span><span>${eur(s.cobrado)}</span></div>
+     <div><span>Enviados</span><span>${s.enviados}</span></div>
+     <div><span>Compras</span><span>${eur(s.compras)}</span></div>
+     <div><span>Incidencias</span><span>${s.inc}</span></div>
+    </div>
+    <button class="linkbtn" id="st-det" style="grid-column:auto">${stDet?"Ocultar ventas por cuenta y modelo":"Ver ventas por cuenta y por modelo"}</button>
+    ${stDet?`<div class="st-sub">Ventas por cuenta</div><div class="rank">${rank(s.cuentas)}</div><div class="st-sub">Modelos más vendidos</div><div class="rank">${rank(s.modelos)}</div>`:""}
    </div>`;
   $("st-det").onclick=()=>{stDet=!stDet;renderStats()};
-  $("v-stats").querySelectorAll(".bar").forEach(b=>b.onclick=()=>{stSel=b.dataset.k;renderStats()});
+  $("st-old").onclick=()=>{if(i<ps.length-1){stSel=ps[i+1].k;hoverI=null;renderStats()}};
+  $("st-new").onclick=()=>{if(i>0){stSel=ps[i-1].k;hoverI=null;renderStats()}};
+  hoverI=null;drawChart();
+  if(window.ResizeObserver){chartRO=new ResizeObserver(()=>drawChart());chartRO.observe($("st-fig"))}
 }
+function prevKey(k){if(stPer==="sem"){const d=pd(k);d.setDate(d.getDate()-7);return ymd(d)}const [y,m]=k.split("-").map(Number);const d=new Date(y,m-2,1);return ymd(d).slice(0,7)}
 ["total","sem","mes"].forEach(k=>$("sp-"+k).onclick=()=>setPer(k));
 function setTab(t){tab=t;["pares","cuentas","gastos"].forEach(k=>{$("t-"+k).setAttribute("aria-selected",k===t);$("v-"+k).hidden=k!==t});render()}
 ["pares","cuentas","gastos"].forEach(k=>$("t-"+k).onclick=()=>setTab(k));
@@ -498,9 +580,10 @@ const cuentaOpts=sel=>`<option value="">Sin asignar</option>`+CUENTAS.map(c=>`<o
 /* QR: se reduce para que quepa y se guarda como imagen */
 function readQR(file){return new Promise((res,rej)=>{
   const r=new FileReader();r.onerror=()=>rej();r.onload=()=>{const img=new Image();img.onload=()=>{
-    const m=1100,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");
-    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext("2d");
-    x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};
+    let sc=Math.min(1,1000/Math.max(img.width,img.height)),out="";const c=document.createElement("canvas"),x=c.getContext("2d");
+    for(let k=0;k<6;k++){c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      out=c.toDataURL("image/jpeg",.75);if(out.length<170000)break;sc*=.8}
+    res(out)};
     img.onerror=()=>rej();img.src=r.result};r.readAsDataURL(file)})}
 function qrInput(holder){ // devuelve getter del QR elegido
   let val="";const inp=holder.querySelector("input[type=file]"),pv=holder.querySelector("img");
@@ -675,6 +758,28 @@ function openCuenta(c){
       $("c-del2").onclick=async()=>{try{await del("cuentas",c.id);closeSheet();toast("Cuenta eliminada")}catch(e){toast("No se ha podido eliminar")}}};
   });
 }
+$("d-exp").onclick=async()=>{
+  const pack={app:"mispares",v:1,pares:pares.map(clean2),gastos:gastos.map(clean2),cuentas:CUENTAS.map(clean2)};const txt=JSON.stringify(pack);
+  try{await navigator.clipboard.writeText(txt);toast(`Copiado: ${pack.pares.length} pares, ${pack.cuentas.length} cuentas, ${pack.gastos.length} gastos`)}
+  catch(e){const t=$("d-out");t.hidden=false;t.value=txt;t.focus();t.select();toast("Selecciona el texto y cópialo")}
+};
+function clean2(o){return {...o}}
+$("d-imp").onclick=()=>{
+  if(!canWrite){toast("Aquí no se puede guardar");return}
+  sheet(`<h2>Pegar datos</h2><div class="sub">Pega aquí lo que copiaste con "Copiar mis datos" en la otra versión. Se añade a lo que ya tienes; si un par ya existe, se actualiza.</div>
+   <label>Datos<textarea id="i-txt" rows="6"></textarea></label><div class="rowinfo" id="i-info"></div>
+   <div class="sheet-actions"><button class="btn ghost" id="i-c">Cancelar</button><button class="btn" id="i-go">Importar</button></div>`,()=>{
+    let pack=null;
+    const chk=()=>{pack=null;try{const p=JSON.parse($("i-txt").value.trim());if(p&&p.app==="mispares"&&Array.isArray(p.pares)){pack=p;$("i-info").className="rowinfo";$("i-info").textContent=`${p.pares.length} pares, ${(p.cuentas||[]).length} cuentas y ${(p.gastos||[]).length} gastos`}else throw 0}catch(e){$("i-info").className="rowinfo err";$("i-info").textContent=$("i-txt").value.trim()?"Esto no son datos de Mis Pares":""}};
+    $("i-txt").oninput=chk;$("i-c").onclick=closeSheet;
+    $("i-go").onclick=async()=>{if(!pack){toast("Pega primero los datos");return}
+      $("i-go").disabled=true;$("i-go").textContent="Importando…";
+      const it=a=>(a||[]).filter(x=>x&&x.id).map(x=>{const o={...x};delete o.id;return [x.id,o]});
+      const tot=it(pack.cuentas).length+it(pack.gastos).length+it(pack.pares).length;
+      let ok=await saveMany("cuentas",it(pack.cuentas));ok+=await saveMany("gastos",it(pack.gastos));ok+=await saveMany("pares",it(pack.pares));
+      closeSheet();toast(ok===tot?`Importado: ${tot} elementos`:`Importados ${ok} de ${tot}`)};
+  });
+};
 $("fab").onclick=()=>tab==="gastos"?openGasto():tab==="cuentas"?openCuenta():openAdd();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("qrHost").innerHTML)closeQR();else closeSheet()}});
 
